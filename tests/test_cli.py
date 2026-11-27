@@ -62,9 +62,7 @@ def test_add_list_and_set(config_home: Path, capsys: pytest.CaptureFixture[str])
     assert capsys.readouterr().out.strip() == "export GITHUB_TOKEN='ghp_secret'"
 
 
-def test_same_name_allowed_in_another_type(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_same_name_allowed_in_another_type(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     assert main(["add", "--type", "github", "--name", "main", "--value", "a"]) == 0
@@ -83,9 +81,7 @@ def test_duplicate_name_in_type(config_home: Path, capsys: pytest.CaptureFixture
     assert "already exists" in err
 
 
-def test_show_hides_value_unless_reveal(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_show_hides_value_unless_reveal(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     assert main(["add", "--type", "pypi", "--name", "publish", "--value", "secret"]) == 0
@@ -98,9 +94,7 @@ def test_show_hides_value_unless_reveal(
     assert revealed["value"] == "secret"
 
 
-def test_name_without_type_is_usage_error(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_name_without_type_is_usage_error(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     assert main(["add", "--type", "github", "--name", "main", "--value", "a"]) == 0
@@ -204,9 +198,7 @@ def test_quotes_export_value(config_home: Path, capsys: pytest.CaptureFixture[st
     assert capsys.readouterr().out.strip() == """export GITHUB_TOKEN='a'"'"'b'"""
 
 
-def test_json_hides_value_unless_reveal(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_json_hides_value_unless_reveal(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     assert main(["add", "--type", "github", "--name", "main", "--value", "secret"]) == 0
@@ -219,9 +211,7 @@ def test_json_hides_value_unless_reveal(
     assert revealed[0]["value"] == "secret"
 
 
-def test_add_value_from_stdin(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_add_value_from_stdin(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     monkeypatch.setattr("sys.stdin", io.StringIO("piped-secret\n"))
@@ -231,9 +221,7 @@ def test_add_value_from_stdin(
     assert capsys.readouterr().out.strip() == "piped-secret"
 
 
-def test_add_prompts_when_value_omitted(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_add_prompts_when_value_omitted(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
 
@@ -249,18 +237,14 @@ def test_add_prompts_when_value_omitted(
     assert capsys.readouterr().out.strip() == "prompted-secret"
 
 
-def test_empty_stdin_value_is_usage_error(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_empty_stdin_value_is_usage_error(config_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     del config_home
     _init()
     monkeypatch.setattr("sys.stdin", io.StringIO("\n"))
     assert main(["add", "--type", "github", "--name", "main", "--value", "-"]) == 2
 
 
-def test_list_centers_profile_on_the_top_line(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_list_centers_profile_on_the_top_line(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _init()
     assert main(["add", "--type", "pypi", "--name", "publish", "--value", "pypi-secret"]) == 0
     assert main(["add", "--type", "github", "--name", "main", "--value", "gh-secret"]) == 0
@@ -327,9 +311,7 @@ def test_unknown_column_is_usage_error(config_home: Path) -> None:
     assert main(["list", "--columns", "nope"]) == 2
 
 
-def test_profile_list_shows_every_profile(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_profile_list_shows_every_profile(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["profile", "list"]) == 0
     assert capsys.readouterr().out.strip() == "No profiles."
     assert not (config_home / "tokenctl").exists()
@@ -363,9 +345,7 @@ def test_profile_list_shows_every_profile(
     assert "\033[36mgpg" in lines[4]
 
 
-def test_profile_init_refuses_existing_profile(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_profile_init_refuses_existing_profile(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     assert main(["profile", "init"]) == 0
     assert main(["add", "--type", "github", "--name", "main", "--value", "keep-me"]) == 0
@@ -375,9 +355,7 @@ def test_profile_init_refuses_existing_profile(
     assert capsys.readouterr().out.strip() == "keep-me"
 
 
-def test_corrupt_token_file_is_not_replaced(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_corrupt_token_file_is_not_replaced(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["profile", "init"]) == 0
     assert main(["add", "--type", "github", "--name", "main", "--value", "keep-me"]) == 0
     capsys.readouterr()
@@ -388,9 +366,7 @@ def test_corrupt_token_file_is_not_replaced(
     assert token_file.read_text(encoding="utf-8") == "{}\n"
 
 
-def test_set_encryption_failure_keeps_existing_tokens(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_set_encryption_failure_keeps_existing_tokens(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     assert main(["profile", "init"]) == 0
     assert main(["add", "--type", "github", "--name", "main", "--value", "keep-me"]) == 0
@@ -406,9 +382,7 @@ def test_set_encryption_failure_keeps_existing_tokens(
     assert capsys.readouterr().out.strip() == "keep-me"
 
 
-def test_move_keeps_source_when_destination_check_fails(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_move_keeps_source_when_destination_check_fails(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init("default", "secure")
     assert main(["add", "--type", "github", "--name", "main", "--value", "keep-me"]) == 0
@@ -466,9 +440,7 @@ def test_rejects_unsafe_env_var(config_home: Path, capsys: pytest.CaptureFixture
     assert "shell identifier" in capsys.readouterr().err
 
 
-def test_set_refuses_unsafe_stored_env_var(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_set_refuses_unsafe_stored_env_var(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _init()
     assert main(["add", "--type", "github", "--name", "main", "--value", "secret"]) == 0
     capsys.readouterr()
@@ -482,9 +454,7 @@ def test_set_refuses_unsafe_stored_env_var(
     assert "shell identifier" in captured.err
 
 
-def test_token_files_and_directories_are_private(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_token_files_and_directories_are_private(config_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _init()
     monkeypatch.setattr("lupaxa.token_manager.io.chmod_600", lambda _path: None)
     previous = os.umask(0)
@@ -506,9 +476,7 @@ def test_profile_name_cannot_escape_config_dir(config_home: Path) -> None:
     assert not (config_home / "escape").exists()
 
 
-def test_unknown_encryption_mode_is_refused(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_unknown_encryption_mode_is_refused(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _init()
     assert main(["add", "--type", "github", "--name", "main", "--value", "keep-me"]) == 0
     profile = config_home / "tokenctl" / "profiles" / "default"
@@ -520,9 +488,7 @@ def test_unknown_encryption_mode_is_refused(
     assert token_file.read_bytes() == before
 
 
-def test_invalid_config_json_is_an_error(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_invalid_config_json_is_an_error(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["profile", "init"]) == 0
     config = config_home / "tokenctl" / "profiles" / "default" / "config.json"
     config.write_text("{", encoding="utf-8")
@@ -530,9 +496,7 @@ def test_invalid_config_json_is_an_error(
     assert "not valid JSON" in capsys.readouterr().err
 
 
-def test_migrate_same_id_refuses_changed_destination(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_migrate_same_id_refuses_changed_destination(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init("default", "secure")
     assert main(["add", "--type", "github", "--name", "main", "--value", "source-secret"]) == 0
@@ -600,9 +564,7 @@ def test_profile_lock_blocks_other_process(config_home: Path) -> None:
     assert flag.read_text(encoding="utf-8") == "in"
 
 
-def test_status_lines_are_coloured_on_a_terminal(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_status_lines_are_coloured_on_a_terminal(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     monkeypatch.delenv("NO_COLOR", raising=False)
@@ -617,9 +579,7 @@ def test_status_lines_are_coloured_on_a_terminal(
     assert "error:" in error
 
 
-def test_colour_is_omitted_for_scripts(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_colour_is_omitted_for_scripts(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     monkeypatch.delenv("NO_COLOR", raising=False)
@@ -634,9 +594,7 @@ def test_colour_is_omitted_for_scripts(
     assert "\033" not in capsys.readouterr().out
 
 
-def test_no_color_disables_status_colour(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_no_color_disables_status_colour(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     monkeypatch.setenv("CLICOLOR_FORCE", "1")
@@ -645,9 +603,7 @@ def test_no_color_disables_status_colour(
     assert "\033" not in capsys.readouterr().out
 
 
-def test_list_uses_info_and_plaintext_warning(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_list_uses_info_and_plaintext_warning(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init()
     monkeypatch.delenv("NO_COLOR", raising=False)
@@ -665,9 +621,7 @@ def test_list_uses_info_and_plaintext_warning(
     assert "secret" not in table
 
 
-def test_dry_run_is_info(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_dry_run_is_info(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init("default", "secure")
     monkeypatch.delenv("NO_COLOR", raising=False)
@@ -692,9 +646,7 @@ def test_dry_run_is_info(
     assert "Dry run" in message
 
 
-def test_help_colours_command_names(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_help_colours_command_names(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     monkeypatch.delenv("NO_COLOR", raising=False)
     monkeypatch.setenv("CLICOLOR_FORCE", "1")
     assert main(["help"]) == 0
@@ -705,9 +657,7 @@ def test_help_colours_command_names(
     assert not (config_home / "tokenctl").exists()
 
 
-def test_help_for_a_command_colours_its_options(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_help_for_a_command_colours_its_options(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     monkeypatch.delenv("NO_COLOR", raising=False)
     monkeypatch.setenv("CLICOLOR_FORCE", "1")
@@ -718,9 +668,7 @@ def test_help_for_a_command_colours_its_options(
     assert "Output format" in text
 
 
-def test_help_stays_plain_when_colour_is_disabled(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_help_stays_plain_when_colour_is_disabled(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     monkeypatch.setenv("CLICOLOR_FORCE", "1")
     monkeypatch.setenv("NO_COLOR", "1")
@@ -730,9 +678,7 @@ def test_help_stays_plain_when_colour_is_disabled(
     assert "\033" not in text
 
 
-def test_update_without_a_change_does_not_rewrite(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_update_without_a_change_does_not_rewrite(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _init()
     assert main(["add", "--type", "github", "--name", "main", "--value", "secret"]) == 0
     token_file = config_home / "tokenctl" / "profiles" / "default" / "tokens.json"
@@ -746,17 +692,13 @@ def test_update_without_a_change_does_not_rewrite(
     assert token_file.read_bytes() == before
 
 
-def test_profile_list_rejects_a_selected_profile(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_profile_list_rejects_a_selected_profile(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--profile", "secure", "profile", "list"]) == 2
     assert "Omit --profile" in capsys.readouterr().err
     assert not (config_home / "tokenctl").exists()
 
 
-def test_legacy_profile_without_config_stays_available(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_legacy_profile_without_config_stays_available(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     profile = config_home / "tokenctl" / "profiles" / "default"
     profile.mkdir(parents=True)
     profile.joinpath("tokens.json").write_text(
@@ -787,9 +729,7 @@ def test_legacy_profile_without_config_stays_available(
     assert saved["encryption"] == "none"
 
 
-def test_profile_update_writes_config_for_a_legacy_profile(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_profile_update_writes_config_for_a_legacy_profile(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     profile = config_home / "tokenctl" / "profiles" / "default"
     profile.mkdir(parents=True)
     token_file = profile / "tokens.json"
@@ -820,9 +760,7 @@ def test_profile_update_writes_config_for_a_legacy_profile(
     assert not (config_home / "tokenctl" / "profiles" / "missing").exists()
 
 
-def test_legacy_encryption_is_taken_from_the_token_file(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_legacy_encryption_is_taken_from_the_token_file(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     profile = config_home / "tokenctl" / "profiles" / "locked"
     profile.mkdir(parents=True)
     (profile / "tokens.json.gpg").write_bytes(b"envelope")
@@ -832,9 +770,7 @@ def test_legacy_encryption_is_taken_from_the_token_file(
     assert not (profile / "config.json").exists()
 
 
-def test_missing_profile_is_not_created(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_missing_profile_is_not_created(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["--profile", "typo", "list"]) == 2
     assert "does not exist" in capsys.readouterr().err
     assert not (config_home / "tokenctl").exists()
@@ -842,9 +778,7 @@ def test_missing_profile_is_not_created(
     assert not (config_home / "tokenctl" / "profiles" / "archive").exists()
 
 
-def test_profile_list_shows_uninitialized_directories(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_profile_list_shows_uninitialized_directories(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _init()
     capsys.readouterr()
     stray = config_home / "tokenctl" / "profiles" / "scratch"
@@ -884,17 +818,13 @@ def test_read_back_checks_env_var() -> None:
     assert not _same_rows([row], [changed])
 
 
-def test_help_unknown_command_is_an_error(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_help_unknown_command_is_an_error(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     assert main(["help", "nope"]) == 2
     assert "unknown command" in capsys.readouterr().err
 
 
-def test_migrate_dry_run_writes_nothing(
-    config_home: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_migrate_dry_run_writes_nothing(config_home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     del config_home
     _init("default", "secure")
     assert main(["add", "--type", "github", "--name", "main", "--value", "v"]) == 0

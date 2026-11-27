@@ -62,9 +62,7 @@ def test_gpg_roundtrip(config_home: Path, capsys: pytest.CaptureFixture[str]) ->
     assert (config_home / "tokenctl" / "profiles" / "locked" / "tokens.json.gpg").is_file()
 
 
-def test_prompted_openssl_passphrase_is_not_stored(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_prompted_openssl_passphrase_is_not_stored(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -84,9 +82,7 @@ def test_prompted_openssl_passphrase_is_not_stored(
     assert capsys.readouterr().out.strip() == "secret"
 
 
-def test_prompted_passphrase_is_read_once_per_command(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_prompted_passphrase_is_read_once_per_command(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -112,9 +108,7 @@ def test_prompted_passphrase_is_read_once_per_command(
     assert calls["count"] == 1
 
 
-def test_migrate_prompts_for_each_encrypted_profile(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_migrate_prompts_for_each_encrypted_profile(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -169,9 +163,7 @@ def test_migrate_prompts_for_each_encrypted_profile(
     assert capsys.readouterr().out.strip() == "secret"
 
 
-def test_migrate_prompts_once_when_one_side_is_encrypted(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_migrate_prompts_once_when_one_side_is_encrypted(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -237,9 +229,7 @@ def test_migrate_prompts_once_when_one_side_is_encrypted(
     assert prompts == ["Passphrase for 'archive': "]
 
 
-def test_shared_passphrase_env_is_ignored_when_both_profiles_are_encrypted(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_shared_passphrase_env_is_ignored_when_both_profiles_are_encrypted(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -274,9 +264,7 @@ def test_shared_passphrase_env_is_ignored_when_both_profiles_are_encrypted(
     assert "TOKENCTL_PASSPHRASE is ignored" in capsys.readouterr().err
 
 
-def test_shared_passphrase_env_covers_one_encrypted_profile(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_shared_passphrase_env_covers_one_encrypted_profile(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -294,9 +282,7 @@ def test_shared_passphrase_env_covers_one_encrypted_profile(
     assert json.loads(opened.read_text(encoding="utf-8"))[0]["value"] == "secret"
 
 
-def test_two_encrypted_profiles_require_a_terminal_without_shared_env(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_two_encrypted_profiles_require_a_terminal_without_shared_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -329,9 +315,7 @@ def test_two_encrypted_profiles_require_a_terminal_without_shared_env(
     assert "only used when one passphrase is required" in capsys.readouterr().err
 
 
-def test_rewrap_asks_for_the_current_and_new_passphrase(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_rewrap_asks_for_the_current_and_new_passphrase(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     if shutil.which("openssl") is None or shutil.which("gpg") is None:
         pytest.skip("openssl and gpg are required")
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
@@ -397,9 +381,7 @@ def test_openssl_file_uses_pbkdf2(config_home: Path) -> None:
     assert b"secret" in proc.stdout
 
 
-def test_set_encryption_keeps_new_file_when_config_lands(
-    config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_set_encryption_keeps_new_file_when_config_lands(config_home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
     if shutil.which("openssl") is None:
         pytest.skip("openssl is not installed")
     monkeypatch.setenv("TOKENCTL_PASSPHRASE", "test-passphrase")

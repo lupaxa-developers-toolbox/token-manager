@@ -65,10 +65,7 @@ def get_passphrase(profile: str) -> str:
         return cached
     if not sys.stdin.isatty():
         if not _allow_env:
-            raise TokenManagerError(
-                f"Type the passphrase for '{profile}' on a terminal. "
-                f"{PASSPHRASE_ENV} is only used when one passphrase is required."
-            )
+            raise TokenManagerError(f"Type the passphrase for '{profile}' on a terminal. {PASSPHRASE_ENV} is only used when one passphrase is required.")
         raise TokenManagerError(f"{PASSPHRASE_ENV} not set and no TTY for passphrase prompt.")
     if _passphrase_slot == "current":
         prompt = f"Current passphrase for '{profile}': "
@@ -81,12 +78,7 @@ def get_passphrase(profile: str) -> str:
     return prompted
 
 
-def _run_with_passphrase(
-    cmd: list[str],
-    passphrase: str,
-    *,
-    stdin: bytes | None = None,
-) -> subprocess.CompletedProcess[bytes]:
+def _run_with_passphrase(cmd: list[str], passphrase: str, *, stdin: bytes | None = None) -> subprocess.CompletedProcess[bytes]:
     """Run ``cmd``, substituting ``{fd}`` with a pipe that holds the passphrase.
 
     The passphrase never shares stdin with the payload, and it is not written
@@ -104,13 +96,7 @@ def _run_with_passphrase(
         rendered = [part.replace("{fd}", str(read_fd)) for part in cmd]
         previous_umask = os.umask(0o077)
         try:
-            return subprocess.run(
-                rendered,
-                input=stdin,
-                capture_output=True,
-                check=True,
-                pass_fds=(read_fd,),
-            )
+            return subprocess.run(rendered, input=stdin, capture_output=True, check=True, pass_fds=(read_fd,))
         finally:
             os.umask(previous_umask)
     finally:

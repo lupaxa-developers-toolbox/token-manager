@@ -15,21 +15,8 @@ from typing import Any
 
 from lupaxa.token_manager import crypto
 from lupaxa.token_manager.exceptions import TokenManagerError
-from lupaxa.token_manager.io import (
-    chmod_700,
-    dump_json,
-    ensure_dir,
-    publish,
-    read_json,
-    temporary_sibling,
-)
-from lupaxa.token_manager.models import (
-    CONFIG_FILE,
-    VALID_ENCRYPTION,
-    ProfileConfig,
-    Token,
-    require_encryption,
-)
+from lupaxa.token_manager.io import chmod_700, dump_json, ensure_dir, publish, read_json, temporary_sibling
+from lupaxa.token_manager.models import CONFIG_FILE, VALID_ENCRYPTION, ProfileConfig, Token, require_encryption
 from lupaxa.token_manager.style import warning
 
 APP_NAME = "tokenctl"
@@ -44,23 +31,13 @@ def _same_rows(expected: list[dict[str, Any]], actual: list[dict[str, Any]]) -> 
     """True when both lists contain the same id, type, name, value, and env var."""
 
     def key(row: dict[str, Any]) -> tuple[str, str, str, str, str]:
-        return (
-            str(row.get("id", "")),
-            str(row.get("type", "")),
-            str(row.get("name", "")),
-            str(row.get("value", "")),
-            str(row.get("env_var") or ""),
-        )
+        return (str(row.get("id", "")), str(row.get("type", "")), str(row.get("name", "")), str(row.get("value", "")), str(row.get("env_var") or ""))
 
     return sorted(key(row) for row in expected) == sorted(key(row) for row in actual)
 
 
 def _token_paths(profile_dir: Path) -> tuple[Path, Path, Path]:
-    return (
-        profile_dir / TOKENS_FILE,
-        profile_dir / TOKENS_FILE_GPG,
-        profile_dir / TOKENS_FILE_OPENSSL,
-    )
+    return (profile_dir / TOKENS_FILE, profile_dir / TOKENS_FILE_GPG, profile_dir / TOKENS_FILE_OPENSSL)
 
 
 def _present_token_files(profile_dir: Path) -> list[Path]:
@@ -79,10 +56,7 @@ def inferred_encryption(profile_dir: Path) -> str:
     files = _present_token_files(profile_dir)
     if len(files) > 1:
         names = ", ".join(path.name for path in files)
-        raise TokenManagerError(
-            f"Profile '{profile_dir.name}' has {names} and no config.json. "
-            "Refusing to guess an encryption mode."
-        )
+        raise TokenManagerError(f"Profile '{profile_dir.name}' has {names} and no config.json. Refusing to guess an encryption mode.")
     if not files:
         return "none"
     if files[0].name == TOKENS_FILE_GPG:
@@ -128,19 +102,10 @@ def default_config_dir() -> Path:
 class Store:
     """Read and write one named profile."""
 
-    def __init__(
-        self,
-        profile: str = DEFAULT_PROFILE,
-        *,
-        config_dir: Path | None = None,
-        create: bool = False,
-    ) -> None:
+    def __init__(self, profile: str = DEFAULT_PROFILE, *, config_dir: Path | None = None, create: bool = False) -> None:
         chosen = profile or DEFAULT_PROFILE
         if not _PROFILE_NAME.fullmatch(chosen):
-            raise TokenManagerError(
-                f"Invalid profile name '{chosen}'. Use letters, digits, '.', '_' or '-'.",
-                exit_code=2,
-            )
+            raise TokenManagerError(f"Invalid profile name '{chosen}'. Use letters, digits, '.', '_' or '-'.", exit_code=2)
         self.profile = chosen
         root = config_dir if config_dir is not None else default_config_dir()
         self.profile_dir = root / "profiles" / self.profile
@@ -149,10 +114,7 @@ class Store:
         if create:
             ensure_dir(self.profile_dir)
         elif not profile_exists(self.profile_dir):
-            raise TokenManagerError(
-                f"Profile '{self.profile}' does not exist. Run 'profile init' first.",
-                exit_code=2,
-            )
+            raise TokenManagerError(f"Profile '{self.profile}' does not exist. Run 'profile init' first.", exit_code=2)
         self._tighten_tree(root)
         self._load_config()
 
@@ -169,9 +131,7 @@ class Store:
                     self._load_config()
                 except OSError as exc:
                     self._release_lock()
-                    raise TokenManagerError(
-                        f"Unable to lock profile '{self.profile}': {exc}"
-                    ) from exc
+                    raise TokenManagerError(f"Unable to lock profile '{self.profile}': {exc}") from exc
                 except Exception:
                     self._release_lock()
                     raise
@@ -222,17 +182,12 @@ class Store:
             leftovers = [candidate for candidate in self._paths() if candidate.exists()]
             if leftovers:
                 names = ", ".join(candidate.name for candidate in leftovers)
-                raise TokenManagerError(
-                    f"Profile '{self.profile}' has {names}, which does not match "
-                    f"encryption mode '{mode}'. Refusing to treat the profile as empty."
-                )
+                raise TokenManagerError(f"Profile '{self.profile}' has {names}, which does not match encryption mode '{mode}'. Refusing to treat the profile as empty.")
             return []
         try:
             return [Token.from_dict(row) for row in self._read_rows(mode, path)]
         except (KeyError, TypeError) as exc:
-            raise TokenManagerError(
-                f"{path.name} has an invalid token record. Refusing to continue."
-            ) from exc
+            raise TokenManagerError(f"{path.name} has an invalid token record. Refusing to continue.") from exc
 
     def _load_config(self) -> None:
         """Load config.json, or infer encryption from a legacy token file."""
@@ -248,11 +203,7 @@ class Store:
         if (self.profile_dir / CONFIG_FILE).is_file():
             return False
         if not _present_token_files(self.profile_dir):
-            raise TokenManagerError(
-                f"Profile '{self.profile}' has no token file to update. "
-                "Run 'profile init' to create it.",
-                exit_code=2,
-            )
+            raise TokenManagerError(f"Profile '{self.profile}' has no token file to update. Run 'profile init' to create it.", exit_code=2)
         self.config.save(self.profile_dir)
         return True
 
@@ -268,16 +219,9 @@ class Store:
         """Create a profile. Refuse when the profile already has data."""
         mode = (encryption or "none").lower()
         if mode not in VALID_ENCRYPTION:
-            raise TokenManagerError(
-                "Invalid encryption mode. Use: none | gpg | openssl",
-                exit_code=2,
-            )
+            raise TokenManagerError("Invalid encryption mode. Use: none | gpg | openssl", exit_code=2)
         if self._has_existing_data():
-            raise TokenManagerError(
-                f"Profile '{self.profile}' already exists. "
-                "Init will not change it. "
-                "Use 'profile set-encryption' to change the encryption mode."
-            )
+            raise TokenManagerError(f"Profile '{self.profile}' already exists. Init will not change it. Use 'profile set-encryption' to change the encryption mode.")
         if mode != "none":
             require_encryption(mode)
         new_path = self._path_for(mode)
@@ -297,19 +241,14 @@ class Store:
         """Rewrite the current tokens in a new encryption mode."""
         mode = (encryption or "none").lower()
         if mode not in VALID_ENCRYPTION:
-            raise TokenManagerError(
-                "Invalid encryption mode. Use: none | gpg | openssl",
-                exit_code=2,
-            )
+            raise TokenManagerError("Invalid encryption mode. Use: none | gpg | openssl", exit_code=2)
         require_encryption(mode)
         if mode == self.config.encryption:
             return
         old_mode = self.config.encryption
         rewrap = old_mode != "none" and mode != "none"
         if rewrap and crypto.require_separate_passphrases():
-            warning(
-                f"{crypto.PASSPHRASE_ENV} is ignored because the profile needs two passphrases."
-            )
+            warning(f"{crypto.PASSPHRASE_ENV} is ignored because the profile needs two passphrases.")
         if rewrap:
             crypto.use_passphrase_slot("current")
         try:
@@ -337,10 +276,7 @@ class Store:
             try:
                 old_path.unlink()
             except OSError as exc:
-                raise TokenManagerError(
-                    f"Encryption is now {mode}, but the previous file could not be removed: "
-                    f"{old_path} ({exc})"
-                ) from exc
+                raise TokenManagerError(f"Encryption is now {mode}, but the previous file could not be removed: {old_path} ({exc})") from exc
 
     def _path_for(self, mode: str) -> Path:
         plain, gpg_path, enc_path = self._paths()
@@ -357,13 +293,9 @@ class Store:
             try:
                 data = read_json(path)
             except json.JSONDecodeError as exc:
-                raise TokenManagerError(
-                    f"{path.name} is not valid JSON. Refusing to continue."
-                ) from exc
+                raise TokenManagerError(f"{path.name} is not valid JSON. Refusing to continue.") from exc
             if not isinstance(data, list):
-                raise TokenManagerError(
-                    f"{path.name} is not a list of tokens. Refusing to continue."
-                )
+                raise TokenManagerError(f"{path.name} is not a list of tokens. Refusing to continue.")
             return data
         if mode == "gpg":
             return crypto.read_gpg(path, profile=self.profile)
@@ -383,9 +315,7 @@ class Store:
                 crypto.write_openssl(tmp, rows, profile=self.profile)
             actual = self._read_rows(mode, tmp)
             if not _same_rows(rows, actual):
-                raise TokenManagerError(
-                    f"Refusing to replace {path.name}: written tokens did not read back."
-                )
+                raise TokenManagerError(f"Refusing to replace {path.name}: written tokens did not read back.")
             publish(tmp, path)
         except Exception:
             tmp.unlink(missing_ok=True)

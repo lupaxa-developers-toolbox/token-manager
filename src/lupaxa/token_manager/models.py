@@ -16,7 +16,7 @@ VALID_ENCRYPTION = frozenset({"none", "gpg", "openssl"})
 
 def now_iso() -> str:
     """Return a timezone-aware UTC timestamp in RFC3339 ``Z`` form."""
-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    now = dt.datetime.now(dt.UTC).replace(microsecond=0)
     return now.isoformat().replace("+00:00", "Z")
 
 
@@ -73,9 +73,7 @@ class ProfileConfig:
             raise TokenManagerError("config.json is not an object. Refusing to continue.")
         encryption = data.get("encryption", "none")
         if not isinstance(encryption, str) or encryption.lower() not in VALID_ENCRYPTION:
-            raise TokenManagerError(
-                f"config.json has unknown encryption mode {encryption!r}. Refusing to continue."
-            )
+            raise TokenManagerError(f"config.json has unknown encryption mode {encryption!r}. Refusing to continue.")
         return ProfileConfig(encryption=encryption.lower())
 
     def save(self, profile_dir: Path) -> None:
@@ -92,6 +90,4 @@ def require_encryption(encryption: str) -> None:
     if encryption == "gpg" and shutil.which("gpg") is None:
         raise TokenManagerError("Encryption mode 'gpg' selected, but 'gpg' is not installed.")
     if encryption == "openssl" and shutil.which("openssl") is None:
-        raise TokenManagerError(
-            "Encryption mode 'openssl' selected, but 'openssl' is not installed."
-        )
+        raise TokenManagerError("Encryption mode 'openssl' selected, but 'openssl' is not installed.")

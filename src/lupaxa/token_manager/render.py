@@ -41,10 +41,7 @@ def parse_columns(raw: str | None) -> list[str]:
     unknown = [key for key in keys if key not in COLUMN_LABELS]
     if unknown:
         names = ", ".join(COLUMN_LABELS)
-        raise TokenManagerError(
-            f"Unknown column '{unknown[0]}'. Choose from: {names}.",
-            exit_code=2,
-        )
+        raise TokenManagerError(f"Unknown column '{unknown[0]}'. Choose from: {names}.", exit_code=2)
     return keys
 
 
@@ -66,10 +63,7 @@ def _cell(token: Token, key: str, *, reveal: bool) -> str:
 
 
 def _widths(headers: list[str], rows: list[list[str]], max_width: int | None) -> list[int]:
-    natural = [
-        max([len(header), *(len(row[index]) for row in rows)])
-        for index, header in enumerate(headers)
-    ]
+    natural = [max([len(header), *(len(row[index]) for row in rows)]) for index, header in enumerate(headers)]
     if max_width is None:
         return natural
     gaps = 3 * (len(headers) - 1) if len(headers) > 1 else 0
@@ -94,9 +88,7 @@ def _wrap_row(cells: list[str], widths: list[int], *, wrap: bool) -> list[list[s
     height = max(len(lines) for lines in wrapped)
     lines_out: list[list[str]] = []
     for line_index in range(height):
-        lines_out.append(
-            [lines[line_index] if line_index < len(lines) else "" for lines in wrapped]
-        )
+        lines_out.append([lines[line_index] if line_index < len(lines) else "" for lines in wrapped])
     return lines_out
 
 
@@ -147,9 +139,7 @@ def render_profile_table(profiles: list[tuple[str, bool, str]]) -> str:
     def join_row(cells: list[str]) -> str:
         return rule.join(cells)
 
-    header_cells = [
-        paint(header.ljust(widths[index]), "cyan") for index, header in enumerate(headers)
-    ]
+    header_cells = [paint(header.ljust(widths[index]), "cyan") for index, header in enumerate(headers)]
     out_lines = [sep_line, join_row(header_cells), sep_line]
     for name, ready, encryption in profiles:
         state = "yes" if ready else "no"
@@ -172,15 +162,7 @@ def render_profile_table(profiles: list[tuple[str, bool, str]]) -> str:
     return "\n".join(out_lines) + "\n"
 
 
-def render_pretty_table(
-    tokens: list[Token],
-    profile: str,
-    encryption: str,
-    *,
-    reveal: bool,
-    columns: list[str] | None = None,
-    max_width: int | None = None,
-) -> str:
+def render_pretty_table(tokens: list[Token], profile: str, encryption: str, *, reveal: bool, columns: list[str] | None = None, max_width: int | None = None) -> str:
     """Render tokens as a grouped plain-text table."""
     if not tokens:
         return paint("No tokens.", "cyan") + "\n"
@@ -190,9 +172,7 @@ def render_pretty_table(
     rows_by_group: dict[str, list[list[str]]] = {}
     for token_type, group in group_by_type(tokens).items():
         ordered = sorted(group, key=lambda token: (token.name, token.updated_at))
-        rows_by_group[token_type] = [
-            [_cell(token, key, reveal=reveal) for key in selected] for token in ordered
-        ]
+        rows_by_group[token_type] = [[_cell(token, key, reveal=reveal) for key in selected] for token in ordered]
     all_rows = [row for rows in rows_by_group.values() for row in rows]
     widths = _widths(headers, all_rows, max_width)
     total_width = sum(widths) + 3 * (len(widths) - 1)
@@ -210,20 +190,13 @@ def render_pretty_table(
         return rule.join(parts)
 
     out_lines = [
-        _center_in_rule(
-            f"Profile: {profile} (enc: {encryption})",
-            rule_width,
-            title_colour,
-            prefix="Profile:",
-        ),
+        _center_in_rule(f"Profile: {profile} (enc: {encryption})", rule_width, title_colour, prefix="Profile:"),
     ]
     header_line = pad_row(headers, colour="cyan")
     for index, (token_type, rows) in enumerate(rows_by_group.items()):
         if index:
             out_lines.append(sep_line)
-        out_lines.append(
-            _paint_prefix(_center(f"Token type: {token_type}", rule_width), "Token type:", "cyan")
-        )
+        out_lines.append(_paint_prefix(_center(f"Token type: {token_type}", rule_width), "Token type:", "cyan"))
         out_lines.append(sep_line)
         out_lines.append(header_line)
         out_lines.append(sep_line)
